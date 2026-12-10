@@ -142,7 +142,15 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(() => {
     const saved = localStorage.getItem('lakewood_users_v3');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
+    if (!saved) return INITIAL_USERS;
+    // Upgrade the admin hotline if it still holds the previous default numbers
+    const OLD_DEFAULT_HOTLINE = '0917-889-4321 / (062) 925-1020';
+    const defaultAdmin = INITIAL_USERS.find((u) => u.id === 'user-admin');
+    return (JSON.parse(saved) as User[]).map((u) =>
+      u.id === 'user-admin' && u.contactNumber === OLD_DEFAULT_HOTLINE && defaultAdmin
+        ? { ...u, contactNumber: defaultAdmin.contactNumber }
+        : u
+    );
   });
 
   // Start with null if not logged in yet so Login/SignUp interface appears first
