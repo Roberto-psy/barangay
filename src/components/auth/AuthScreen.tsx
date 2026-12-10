@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export const AuthScreen: React.FC = () => {
-  const { login, signUp } = useApp();
+  const { login, signUp, users } = useApp();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
 
   // Login form state
@@ -36,6 +36,13 @@ export const AuthScreen: React.FC = () => {
   const [signUpPosition, setSignUpPosition] = useState('Barangay Secretary');
   const [signUpPassword, setSignUpPassword] = useState('12345');
   const [signUpContact, setSignUpContact] = useState('');
+
+  // Emergency hotline shown on the login form (pulled from the MDRRMO admin profile)
+  const adminAccount = users.find((u) => u.id === 'user-admin') || users.find((u) => u.role === 'admin');
+  const hotlineNumbers = (adminAccount?.contactNumber || '0917-889-4321 / (062) 925-1020')
+    .split('/')
+    .map((n) => n.trim())
+    .filter(Boolean);
 
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -222,6 +229,32 @@ export const AuthScreen: React.FC = () => {
                   <span>Sign In to Dashboard</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
+
+                {/* MDRRMO Emergency Hotline */}
+                <div className="p-3 rounded-lg bg-rose-950/30 border border-rose-800/50 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-rose-600/20 border border-rose-500/40 flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4 text-rose-300" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+                      MDRRMO Lakewood Emergency Hotline
+                    </p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+                      {hotlineNumbers.map((num) => (
+                        <a
+                          key={num}
+                          href={`tel:${num.replace(/[^\d+]/g, '')}`}
+                          className="text-sm font-bold font-mono text-white hover:text-rose-200 transition-colors"
+                        >
+                          {num}
+                        </a>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      Need help signing in or reporting an emergency? Call us 24/7.
+                    </p>
+                  </div>
+                </div>
               </form>
             ) : (
               /* SIGN UP FORM (Once finished, direct log in!) */
