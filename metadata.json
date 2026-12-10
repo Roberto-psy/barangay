@@ -1,0 +1,6 @@
+{
+  "name": "BarangayConnect - Barangay Management Information System",
+  "description": "Comprehensive Barangay Management Portal with folder uploads for clearances and certifications, admin circular broadcasts, and collaborative SETRIP shared spreadsheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
