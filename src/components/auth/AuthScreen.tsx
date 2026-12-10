@@ -39,7 +39,7 @@ export const AuthScreen: React.FC = () => {
 
   // Emergency hotline shown on the login form (pulled from the MDRRMO admin profile)
   const adminAccount = users.find((u) => u.id === 'user-admin') || users.find((u) => u.role === 'admin');
-  const hotlineNumbers = (adminAccount?.contactNumber || '0917-889-4321 / (062) 925-1020')
+  const hotlineNumbers = (adminAccount?.contactNumber || '0917-889-4321 / (062) 925-1020 / 0975-693-2745')
     .split('/')
     .map((n) => n.trim())
     .filter(Boolean);
