@@ -143,11 +143,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [users, setUsers] = useState<User[]>(() => {
     const saved = localStorage.getItem('lakewood_users_v3');
     if (!saved) return INITIAL_USERS;
-    // Upgrade the admin hotline if it still holds the previous default numbers
-    const OLD_DEFAULT_HOTLINE = '0917-889-4321 / (062) 925-1020';
+    // Reset the admin hotline if it still holds a previous default (e.g. with the removed 0975-693-2745 number)
+    const OLD_DEFAULT_HOTLINES = ['0917-889-4321 / (062) 925-1020 / 0975-693-2745'];
     const defaultAdmin = INITIAL_USERS.find((u) => u.id === 'user-admin');
     return (JSON.parse(saved) as User[]).map((u) =>
-      u.id === 'user-admin' && u.contactNumber === OLD_DEFAULT_HOTLINE && defaultAdmin
+      u.id === 'user-admin' && OLD_DEFAULT_HOTLINES.includes(u.contactNumber ?? '') && defaultAdmin
         ? { ...u, contactNumber: defaultAdmin.contactNumber }
         : u
     );

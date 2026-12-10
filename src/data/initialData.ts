@@ -27,7 +27,7 @@ export const INITIAL_USERS: User[] = [
     role: 'admin',
     barangay: 'MDRRMO Lakewood Central Command',
     position: 'Municipal Disaster Risk Reduction & Management Officer',
-    contactNumber: '0917-889-4321 / (062) 925-1020 / 0975-693-2745',
+    contactNumber: '0917-889-4321 / (062) 925-1020',
   },
   {
     id: 'user-poblacion',
