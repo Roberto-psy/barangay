@@ -15,6 +15,7 @@ import {
   KeyRound,
   Palette,
   Users,
+  MessageSquare,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -45,6 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setSelectedFolderId,
     folders,
     files,
+    unreadMessageCount,
   } = useApp();
 
   const isAdmin = currentUser?.role === 'admin';
@@ -221,6 +223,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-900/60 text-purple-300">
                   Advisories
                 </span>
+              </button>
+
+              {/* Direct & Group Messaging */}
+              <button
+                onClick={() => handleNav('messages')}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                  activeTab === 'messages'
+                    ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="w-4 h-4 text-emerald-400" />
+                  <span>Messages</span>
+                </div>
+                {unreadMessageCount > 0 ? (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold font-mono tabular-nums">
+                    {unreadMessageCount}
+                  </span>
+                ) : (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                    Chat
+                  </span>
+                )}
               </button>
             </nav>
           </div>

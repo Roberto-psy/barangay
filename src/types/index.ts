@@ -81,8 +81,27 @@ export interface AppNotification {
   message: string;
   timestamp: string;
   read: boolean;
-  type: 'upload' | 'broadcast' | 'sheet_update' | 'system';
+  type: 'upload' | 'broadcast' | 'sheet_update' | 'system' | 'message';
   targetFolderId?: string;
   targetFileId?: string;
+  targetThreadId?: string;
   barangay?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  senderUsername: string;
+  senderName: string;
+  senderRole: UserRole;
+  senderBarangay: string;
+  recipientLabel: string;
+  text: string;
+  timestamp: string;
+  readBy: string[];
+  priority?: 'normal' | 'urgent';
+  attachmentName?: string;
+  attachmentDataUrl?: string;
+  attachmentType?: 'image' | 'file';
 }

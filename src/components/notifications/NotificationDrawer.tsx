@@ -8,6 +8,7 @@ import {
   TableProperties,
   Megaphone,
   Clock,
+  MessageSquare,
 } from 'lucide-react';
 
 interface NotificationDrawerProps {
@@ -25,6 +26,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
     markAllNotificationsRead,
     setActiveTab,
     setSelectedFolderId,
+    setSelectedThreadId,
     setPreviewFile,
     files,
   } = useApp();
@@ -34,7 +36,12 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   const handleNotificationClick = (n: (typeof notifications)[0]) => {
     markNotificationRead(n.id);
 
-    if (n.type === 'sheet_update') {
+    if (n.type === 'message') {
+      if (n.targetThreadId) {
+        setSelectedThreadId(n.targetThreadId);
+      }
+      setActiveTab('messages');
+    } else if (n.type === 'sheet_update') {
       setActiveTab('setrip');
     } else if (n.targetFolderId === 'folder-admin-broadcast') {
       setActiveTab('admin_broadcast');
@@ -56,6 +63,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
 
   const getNotifIcon = (type: string) => {
     switch (type) {
+      case 'message':
+        return <MessageSquare className="w-4 h-4 text-sky-400" />;
       case 'sheet_update':
         return <TableProperties className="w-4 h-4 text-teal-400" />;
       case 'broadcast':

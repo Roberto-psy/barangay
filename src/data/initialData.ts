@@ -1,4 +1,4 @@
-import { Folder, BarangayFile, SitrepDoc, AppNotification, User } from '../types';
+import { Folder, BarangayFile, SitrepDoc, AppNotification, User, ChatMessage } from '../types';
 
 export const BARANGAYS_LIST = [
   'Barangay Poblacion',
@@ -418,3 +418,77 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     barangay: 'Barangay Poblacion',
   },
 ];
+
+export const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    id: 'msg-1',
+    threadId: 'channel-general',
+    senderId: 'user-admin',
+    senderUsername: 'MDRRMO LAKEWOOD',
+    senderName: 'MDRRMO Lakewood Operations Center',
+    senderRole: 'admin',
+    senderBarangay: 'MDRRMO Lakewood Central Command',
+    recipientLabel: 'All Barangays & MDRRMO',
+    text: 'Good morning to all 14 Lakewood Barangays. Please ensure drainage grates are cleared and continue submitting hourly weather observations in the SITREP Climate Matrix.',
+    timestamp: '2026-11-03 07:45 AM',
+    readBy: ['user-admin'],
+    priority: 'urgent',
+  },
+  {
+    id: 'msg-2',
+    threadId: 'channel-general',
+    senderId: 'user-poblacion',
+    senderUsername: 'brgy_poblacion',
+    senderName: 'Maria Elena Perez',
+    senderRole: 'barangay',
+    senderBarangay: 'Barangay Poblacion',
+    recipientLabel: 'All Barangays & MDRRMO',
+    text: 'Copy, MDRRMO Central Command. Barangay Poblacion tanods are actively stationed along Purok 1 Lakeside and monitoring water runoff.',
+    timestamp: '2026-11-03 08:10 AM',
+    readBy: ['user-admin', 'user-poblacion'],
+    priority: 'normal',
+  },
+  {
+    id: 'msg-3',
+    threadId: 'dm::Barangay Biswangan::MDRRMO Lakewood Central Command',
+    senderId: 'user-biswangan',
+    senderUsername: 'brgy_biswangan',
+    senderName: 'Hon. Danilo Alcantara',
+    senderRole: 'barangay',
+    senderBarangay: 'Barangay Biswangan',
+    recipientLabel: 'MDRRMO Lakewood Central Command',
+    text: 'MDRRMO Lakewood, we observed minor rock loosening at Purok Maharlika slope. 4 families were pre-emptively relocated to higher ground. Requesting engineering check when rain subsides.',
+    timestamp: '2026-11-03 09:05 AM',
+    readBy: ['user-biswangan'],
+    priority: 'urgent',
+  },
+  {
+    id: 'msg-4',
+    threadId: 'dm::Barangay Biswangan::MDRRMO Lakewood Central Command',
+    senderId: 'user-admin',
+    senderUsername: 'MDRRMO LAKEWOOD',
+    senderName: 'MDRRMO Lakewood Operations Center',
+    senderRole: 'admin',
+    senderBarangay: 'MDRRMO Lakewood Central Command',
+    recipientLabel: 'Barangay Biswangan',
+    text: 'Acknowledged, Captain Alcantara. Keep warning cones in place. Our response and clearing team is on standby to inspect Purok Maharlika.',
+    timestamp: '2026-11-03 09:12 AM',
+    readBy: ['user-admin'],
+    priority: 'normal',
+  },
+  {
+    id: 'msg-5',
+    threadId: 'dm::Barangay Poblacion::MDRRMO Lakewood Central Command',
+    senderId: 'user-poblacion',
+    senderUsername: 'brgy_poblacion',
+    senderName: 'Maria Elena Perez',
+    senderRole: 'barangay',
+    senderBarangay: 'Barangay Poblacion',
+    recipientLabel: 'MDRRMO Lakewood Central Command',
+    text: 'Good morning MDRRMO, we have uploaded Batch 1 of our Calamity Indigency Certifications in the Barangay Certification folder for your review.',
+    timestamp: '2026-11-03 09:20 AM',
+    readBy: ['user-poblacion'],
+    priority: 'normal',
+  },
+];
+

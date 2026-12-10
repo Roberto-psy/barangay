@@ -5,6 +5,7 @@ import {
   LogOut,
   LogIn,
   Menu,
+  MessageSquare,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -21,7 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
   onOpenNotifications,
 }) => {
-  const { currentUser, logout, unreadCount, setActiveTab } = useApp();
+  const { currentUser, logout, unreadCount, unreadMessageCount, activeTab, setActiveTab } = useApp();
 
   const activeLogo =
     currentUser?.customLogoUrl ||
@@ -83,6 +84,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Zone 3: Actions, Notifications, & Profile */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Quick Messages Button */}
+            <button
+              onClick={() => setActiveTab('messages')}
+              className={`relative p-2 rounded-lg transition-colors ${
+                activeTab === 'messages'
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+              title="Barangay & MDRRMO Messages"
+              aria-label="Open Messages"
+            >
+              <MessageSquare className="w-5 h-5" />
+              {unreadMessageCount > 0 && (
+                <span className="absolute top-1 right-1 w-4 h-4 text-[10px] font-bold bg-emerald-500 text-slate-950 rounded-full flex items-center justify-center font-mono tabular-nums">
+                  {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                </span>
+              )}
+            </button>
+
             {/* Notification Bell */}
             <button
               onClick={onOpenNotifications}

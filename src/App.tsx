@@ -8,6 +8,7 @@ import { FolderExplorer } from './components/folders/FolderExplorer';
 import { SitrepSpreadsheetView } from './components/spreadsheet/SitrepSpreadsheetView';
 import { AdminBroadcastView } from './components/broadcast/AdminBroadcastView';
 import { AllUploadsView } from './components/admin/AllUploadsView';
+import { MessagesView } from './components/messages/MessagesView';
 import { UploadFileModal } from './components/folders/UploadFileModal';
 import { AuthModal } from './components/auth/AuthModal';
 import { AuthScreen } from './components/auth/AuthScreen';
@@ -111,6 +112,8 @@ const MainLayout: React.FC = () => {
             )}
 
             {activeTab === 'admin_uploads' && <AllUploadsView />}
+
+            {activeTab === 'messages' && <MessagesView />}
           </div>
         </main>
       </div>

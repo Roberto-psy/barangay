@@ -22,6 +22,7 @@ import {
   Building,
   Palette,
   Users,
+  MessageSquare,
 } from 'lucide-react';
 import { Folder } from '../../types';
 
@@ -45,6 +46,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
     folders,
     files,
     sitrep,
+    unreadMessageCount,
     setActiveTab,
     setSelectedFolderId,
     downloadFile,
@@ -162,6 +164,19 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
               >
                 <CloudRain className="w-4 h-4 text-teal-300" />
                 <span>SITREP Climate Matrix</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('messages')}
+                className="px-4 py-2.5 rounded-xl bg-sky-500/30 hover:bg-sky-500/40 text-sky-100 border border-sky-400/40 text-xs font-bold shadow-lg flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-95 backdrop-blur-xs"
+              >
+                <MessageSquare className="w-4 h-4 text-sky-300" />
+                <span>Messages</span>
+                {unreadMessageCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-mono tabular-nums text-[10px] font-bold">
+                    {unreadMessageCount}
+                  </span>
+                )}
               </button>
 
               {onOpenCustomization && (

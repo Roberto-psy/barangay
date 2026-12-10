@@ -7,6 +7,7 @@ import {
   SitrepRow,
   AppNotification,
   UserRole,
+  ChatMessage,
 } from '../types';
 import {
   INITIAL_USERS,
@@ -14,7 +15,34 @@ import {
   INITIAL_FILES,
   INITIAL_SITREP_DOCUMENT,
   INITIAL_NOTIFICATIONS,
+  INITIAL_MESSAGES,
 } from '../data/initialData';
+
+export const ADMIN_UNIT_KEY = 'MDRRMO Lakewood Central Command';
+
+export const getUserUnitKey = (user: Pick<User, 'role' | 'barangay'> | null): string => {
+  if (!user) return '';
+  return user.role === 'admin' ? ADMIN_UNIT_KEY : user.barangay;
+};
+
+export const getDmThreadId = (unitA: string, unitB: string): string => {
+  return `dm::${[unitA, unitB].sort().join('::')}`;
+};
+
+export const canUserAccessThread = (
+  threadId: string,
+  user: Pick<User, 'role' | 'barangay'> | null
+): boolean => {
+  if (!user) return false;
+  if (threadId === 'channel-general') return true;
+  if (user.role === 'admin') return true;
+  const unitKey = getUserUnitKey(user);
+  if (threadId.startsWith('dm::')) {
+    const parts = threadId.split('::').slice(1);
+    return parts.includes(unitKey);
+  }
+  return false;
+};
 
 interface AppContextType {
   currentUser: User | null;
@@ -23,14 +51,18 @@ interface AppContextType {
   files: BarangayFile[];
   sitrep: SitrepDoc;
   notifications: AppNotification[];
+  messages: ChatMessage[];
   activeTab: string;
   selectedFolderId: string | null;
+  selectedThreadId: string;
   previewFile: BarangayFile | null;
   unreadCount: number;
+  unreadMessageCount: number;
 
   // Navigation & UI
   setActiveTab: (tab: string) => void;
   setSelectedFolderId: (id: string | null) => void;
+  setSelectedThreadId: (threadId: string) => void;
   setPreviewFile: (file: BarangayFile | null) => void;
 
   // Auth & Profile Management
@@ -90,6 +122,19 @@ interface AppContextType {
   // Notifications
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
+
+  // Messaging
+  sendMessage: (data: {
+    threadId: string;
+    recipientLabel: string;
+    text: string;
+    priority?: 'normal' | 'urgent';
+    attachmentName?: string;
+    attachmentDataUrl?: string;
+    attachmentType?: 'image' | 'file';
+  }) => void;
+  markThreadAsRead: (threadId: string) => void;
+  deleteMessage: (messageId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -126,8 +171,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
   });
 
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const saved = localStorage.getItem('lakewood_messages_v3');
+    return saved ? JSON.parse(saved) : INITIAL_MESSAGES;
+  });
+
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [selectedThreadId, setSelectedThreadId] = useState<string>('channel-general');
   const [previewFile, setPreviewFile] = useState<BarangayFile | null>(null);
 
   // Sync to localStorage
@@ -159,7 +210,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('lakewood_notifications_v3', JSON.stringify(notifications));
   }, [notifications]);
 
+  useEffect(() => {
+    localStorage.setItem('lakewood_messages_v3', JSON.stringify(messages));
+  }, [messages]);
+
+  // Listen for cross-tab storage updates so separate logged-in browser tabs stay synced
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'lakewood_messages_v3' && e.newValue) {
+        setMessages(JSON.parse(e.newValue));
+      } else if (e.key === 'lakewood_notifications_v3' && e.newValue) {
+        setNotifications(JSON.parse(e.newValue));
+      } else if (e.key === 'lakewood_files_v3' && e.newValue) {
+        setFiles(JSON.parse(e.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const unreadMessageCount = currentUser
+    ? messages.filter(
+        (m) =>
+          canUserAccessThread(m.threadId, currentUser) &&
+          m.senderId !== currentUser.id &&
+          !m.readBy.includes(currentUser.id)
+      ).length
+    : 0;
 
   const addNotification = (
     title: string,
@@ -671,6 +750,95 @@ Downloaded Timestamp: ${new Date().toLocaleString()}
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
+  // Messaging Actions
+  const sendMessage = (data: {
+    threadId: string;
+    recipientLabel: string;
+    text: string;
+    priority?: 'normal' | 'urgent';
+    attachmentName?: string;
+    attachmentDataUrl?: string;
+    attachmentType?: 'image' | 'file';
+  }) => {
+    if (!currentUser) return;
+    if (!data.text.trim() && !data.attachmentDataUrl) return;
+
+    const now = new Date();
+    const formatted = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
+
+    const senderUnit = getUserUnitKey(currentUser);
+
+    const newMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      threadId: data.threadId,
+      senderId: currentUser.id,
+      senderUsername: currentUser.username,
+      senderName: currentUser.name,
+      senderRole: currentUser.role,
+      senderBarangay: senderUnit,
+      recipientLabel: data.recipientLabel,
+      text: data.text.trim(),
+      timestamp: formatted,
+      readBy: [currentUser.id],
+      priority: data.priority || 'normal',
+      attachmentName: data.attachmentName,
+      attachmentDataUrl: data.attachmentDataUrl,
+      attachmentType: data.attachmentType,
+    };
+
+    setMessages((prev) => [...prev, newMsg]);
+
+    // Trigger notification for recipient awareness
+    const isUrgent = data.priority === 'urgent';
+    const senderLabel = currentUser.role === 'admin' ? 'MDRRMO Lakewood' : currentUser.barangay;
+    const notifTitle = isUrgent
+      ? `Urgent Message from ${senderLabel}`
+      : `New Message from ${senderLabel}`;
+    const previewBody = data.text.trim()
+      ? data.text.trim().slice(0, 120) + (data.text.trim().length > 120 ? '...' : '')
+      : `Sent attachment: ${data.attachmentName}`;
+
+    const newNotif: AppNotification = {
+      id: `notif-${Date.now()}`,
+      title: notifTitle,
+      message: `${previewBody} (To: ${data.recipientLabel})`,
+      timestamp: 'Just now',
+      read: false,
+      type: 'message',
+      targetThreadId: data.threadId,
+      barangay: senderLabel,
+    };
+    setNotifications((prev) => [newNotif, ...prev]);
+  };
+
+  const markThreadAsRead = (threadId: string) => {
+    if (!currentUser) return;
+    setMessages((prev) => {
+      let changed = false;
+      const next = prev.map((m) => {
+        if (m.threadId === threadId && !m.readBy.includes(currentUser.id)) {
+          changed = true;
+          return { ...m, readBy: [...m.readBy, currentUser.id] };
+        }
+        return m;
+      });
+      return changed ? next : prev;
+    });
+  };
+
+  const deleteMessage = (messageId: string) => {
+    if (!currentUser) return;
+    const target = messages.find((m) => m.id === messageId);
+    if (!target) return;
+    const isAdm = currentUser.role === 'admin';
+    const isSender = target.senderId === currentUser.id;
+    if (!isAdm && !isSender) return;
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -680,12 +848,16 @@ Downloaded Timestamp: ${new Date().toLocaleString()}
         files,
         sitrep,
         notifications,
+        messages,
         activeTab,
         selectedFolderId,
+        selectedThreadId,
         previewFile,
         unreadCount,
+        unreadMessageCount,
         setActiveTab,
         setSelectedFolderId,
+        setSelectedThreadId,
         setPreviewFile,
         login,
         signUp,
@@ -707,6 +879,9 @@ Downloaded Timestamp: ${new Date().toLocaleString()}
         saveSitrepChanges,
         markNotificationRead,
         markAllNotificationsRead,
+        sendMessage,
+        markThreadAsRead,
+        deleteMessage,
       }}
     >
       {children}
